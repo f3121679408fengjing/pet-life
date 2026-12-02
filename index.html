@@ -1,33 +1,67 @@
-
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PET LIFE 宠物商城</title>
+<title>PET LIFE</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
-    background: #f5f5f5;
+    background: #f5f5f0;
     font-family: sans-serif;
-    text-align: center;
     color: #243d32;
+    text-align: center;
+}
+
+nav {
+    background: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+a {
+    color: #243d32;
+    text-decoration: none;
+    margin: 10px;
+}
+
+select {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
 }
 
 header {
-    background: #243d32;
+    background: linear-gradient(120deg,#243d32,#56876c);
     color: white;
-    padding: 30px;
+    padding: 80px 20px;
 }
 
-.search {
-    width: 90%;
+header h1 {
+    font-size: 38px;
+}
+
+input {
+    width: 85%;
     max-width: 500px;
     padding: 15px;
-    margin: 25px auto 10px;
+    margin: 25px auto;
     border: 1px solid #ddd;
     border-radius: 10px;
     font-size: 16px;
@@ -37,28 +71,30 @@ header {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 25px;
     padding: 25px;
 }
 
 .product {
     background: white;
-    width: 300px;
+    width: 320px;
+    max-width: 100%;
     padding: 20px;
-    border-radius: 15px;
-    box-shadow: 0 5px 20px #00000010;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px #0000000a;
 }
 
 img {
     width: 100%;
-    height: 200px;
+    height: 220px;
     object-fit: cover;
     border-radius: 12px;
+    cursor: pointer;
 }
 
 .price {
     color: #34785b;
-    font-size: 24px;
+    font-size: 26px;
     font-weight: bold;
 }
 
@@ -66,7 +102,7 @@ button {
     background: #34785b;
     color: white;
     border: none;
-    padding: 12px 18px;
+    padding: 13px 20px;
     margin: 5px;
     border-radius: 8px;
     cursor: pointer;
@@ -80,134 +116,299 @@ button:hover {
     background: white;
     width: 90%;
     max-width: 550px;
-    margin: 20px auto;
+    margin: 30px auto;
     padding: 25px;
-    border-radius: 15px;
+    border-radius: 18px;
 }
 
-.checkout {
+dialog {
+    border: none;
+    border-radius: 20px;
+    padding: 25px;
     width: 90%;
-    background: #243d32;
-    font-size: 18px;
+    max-width: 420px;
+    color: #243d32;
+}
+
+dialog::backdrop {
+    background: #00000088;
 }
 
 footer {
     background: #243d32;
     color: white;
-    padding: 20px;
+    padding: 30px;
     margin-top: 40px;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 </style>
 </head>
 
 <body>
-<nav style="background:white; padding:20px; display:flex; justify-content:space-between; align-items:center;">
-    <strong style="font-size:24px;">PET LIFE</strong>
+
+<nav>
+    <div class="logo">PET LIFE</div>
+
     <div>
-        <a href=" ">首页</a >
-        <a href="#products">商品</a >
-        <a href="#cart">购物车</a >
+        <a href=" " id="navHome"></a >
+        <a href="#products" id="navProducts"></a >
+        <a href="#cart" id="navCart"></a >
+        <span id="quantity">0</span>
     </div>
+
+    <select id="language" onchange="changeLanguage(this.value)">
+        <option value="ja">日本語</option>
+        <option value="en">English</option>
+        <option value="zh">中文</option>
+    </select>
 </nav>
 
-<header id="home" style="padding:80px 20px; background:linear-gradient(120deg,#243d32,#56876c);">
+<header id="home">
     <p>WELCOME TO PET LIFE</p >
-    <h1 style="font-size:42px;">给宠物更好的生活</h1>
-    <p>精选优质宠物用品，让每一天更加温暖。</p >
-    <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">
-        探索全部商品
-    </button>
-<p>购物车：<span id="quantity">0</span> 件</p >
+    <h1 id="heroTitle"></h1>
+    <p id="heroText"></p >
+    <button id="explore" onclick="document.getElementById('products').scrollIntoView()"></button>
 </header>
 
-<input class="search" id="search"
-placeholder="搜索宠物用品..."
-oninput="showProducts()">
+<input id="search" oninput="showProducts()">
 
 <div>
-    <button onclick="category('全部')">全部</button>
-    <button onclick="category('休息用品')">休息用品</button>
-    <button onclick="category('喂食用品')">喂食用品</button>
+    <button id="all" onclick="category('all')"></button>
+    <button id="bed" onclick="category('bed')"></button>
+    <button id="food" onclick="category('food')"></button>
 </div>
+
+<h2 id="featured"></h2>
 
 <div class="products" id="products"></div>
 
-<div class="cart">
-    <h2>🛒 我的购物车</h2>
+<div class="cart" id="cart">
+    <h2 id="cartTitle"></h2>
     <div id="cartItems"></div>
     <hr>
-    <h2>合计：¥<span id="total">0</span></h2>
-    <button class="checkout" onclick="checkout()">前往结算</button>
-    <button onclick="clearCart()">清空购物车</button>
+    <h2><span id="totalText"></span> ¥<span id="total">0</span></h2>
+
+    <button id="checkout" onclick="checkout()"></button>
+    <button id="clear" onclick="clearCart()"></button>
 </div>
 
-<footer>PET LIFE © 2026</footer>
-
-<dialog id="detail" style="border:none; border-radius:20px; padding:30px; width:85%; max-width:400px;">
-
-    < img id="detailImage" src="" alt="商品图片">
-
+<dialog id="detail">
+    <img id="detailImage" alt="">
     <h2 id="detailName"></h2>
-
     <p id="detailText"></p >
-
     <h2 id="detailPrice"></h2>
 
-    <button onclick="document.getElementById('detail').close()">
-        返回商城
-    </button>
+    <button id="detailAdd" onclick="change(selectedProduct,1)"></button>
 
+    <button id="close" onclick="document.getElementById('detail').close()"></button>
 </dialog>
+
+<footer>
+    <h2>PET LIFE</h2>
+    <p id="footerText"></p >
+    <p>© 2026 PET LIFE</p >
+</footer>
+
 <script>
+
+const translations = {
+
+    ja: {
+        navHome: "ホーム",
+        navProducts: "商品一覧",
+        navCart: "カート",
+        heroTitle: "ペットに、もっと幸せな毎日を。",
+        heroText: "大切な家族のために、厳選したペット用品を。",
+        explore: "商品を見る",
+        search: "商品を検索...",
+        all: "すべて",
+        bed: "ベッド・寝具",
+        food: "食事用品",
+        featured: "おすすめ商品",
+        cartTitle: "🛒 ショッピングカート",
+        totalText: "合計：",
+        checkout: "購入手続きへ",
+        clear: "カートを空にする",
+        add: "カートに追加",
+        close: "閉じる",
+        empty: "カートは空です。",
+        noResults: "商品が見つかりません。",
+        unit: "点",
+        order: "注文内容の確認",
+        demo: "デモサイトのため、実際の決済は行われません。",
+        footerText: "ペットと暮らす、幸せな毎日。"
+    },
+
+    en: {
+        navHome: "Home",
+        navProducts: "Products",
+        navCart: "Cart",
+        heroTitle: "A better life for your pets.",
+        heroText: "Carefully selected essentials for your beloved pets.",
+        explore: "Explore Products",
+        search: "Search products...",
+        all: "All",
+        bed: "Beds",
+        food: "Feeding",
+        featured: "Featured Products",
+        cartTitle: "🛒 Shopping Cart",
+        totalText: "Total:",
+        checkout: "Checkout",
+        clear: "Clear Cart",
+        add: "Add to Cart",
+        close: "Close",
+        empty: "Your cart is empty.",
+        noResults: "No products found.",
+        unit: "item(s)",
+        order: "Order Summary",
+        demo: "This is a demo. No payment will be processed.",
+        footerText: "Happy pets, happy lives."
+    },
+
+    zh: {
+        navHome: "首页",
+        navProducts: "商品",
+        navCart: "购物车",
+        heroTitle: "给宠物更好的生活",
+        heroText: "为心爱的宠物精选优质生活用品。",
+        explore: "探索商品",
+        search: "搜索宠物用品...",
+        all: "全部",
+        bed: "休息用品",
+        food: "喂食用品",
+        featured: "精选商品",
+        cartTitle: "🛒 我的购物车",
+        totalText: "合计：",
+        checkout: "前往结算",
+        clear: "清空购物车",
+        add: "加入购物车",
+        close: "关闭",
+        empty: "购物车还是空的。",
+        noResults: "没有找到商品。",
+        unit: "件",
+        order: "订单确认",
+        demo: "本网站为演示商城，不会产生真实扣款。",
+        footerText: "让宠物陪伴每一个幸福的日子。"
+    }
+};
 
 const products = [
     {
-        name: "舒适宠物窝",
+        name: {
+            ja: "快適ペットベッド",
+            en: "Cozy Pet Bed",
+            zh: "舒适宠物窝"
+        },
+        description: {
+            ja: "柔らかく快適なペットベッド。犬や猫の毎日の休息に。",
+            en: "A soft and comfortable bed for cats and dogs.",
+            zh: "柔软舒适，适合猫咪和狗狗日常休息。"
+        },
         price: 2980,
         image: "shop.png",
-        category: "休息用品"
+        category: "bed"
     },
+
     {
-        name: "自动宠物喂食器",
+        name: {
+            ja: "自動給餌器",
+            en: "Automatic Pet Feeder",
+            zh: "自动宠物喂食器"
+        },
+        description: {
+            ja: "決まった時間にペットの食事をサポートする自動給餌器。",
+            en: "An automatic feeder to support regular mealtimes.",
+            zh: "定时自动喂食，让宠物按时享用美食。"
+        },
         price: 4980,
         image: "food.png",
-        category: "喂食用品"
+        category: "food"
     }
 ];
 
-let counts = [0, 0];
+let lang = "ja";
+let counts = [0,0];
+let currentCategory = "all";
+let selectedProduct = 0;
 
 try {
-    const saved = JSON.parse(localStorage.getItem("petCart"));
-    if (Array.isArray(saved)) {
-        counts = products.map((p, i) =>
-            Math.max(0, Math.floor(Number(saved[i]) || 0))
+    const savedLang = localStorage.getItem("petLanguage");
+
+    if (translations[savedLang]) {
+        lang = savedLang;
+    }
+
+    const savedCart = JSON.parse(localStorage.getItem("petCart"));
+
+    if (Array.isArray(savedCart)) {
+        counts = products.map((p,i) =>
+            Math.max(0,Math.floor(Number(savedCart[i]) || 0))
         );
     }
-} catch (error) {
-    console.log("无法读取购物车");
+} catch(error) {}
+
+function changeLanguage(value) {
+
+    lang = value;
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+
+    const t = translations[lang];
+
+    Object.keys(t).forEach(key => {
+        const element = document.getElementById(key);
+
+        if(element && key !== "search") {
+            element.textContent = t[key];
+        }
+    });
+
+    document.getElementById("language").value = lang;
+    document.getElementById("search").placeholder = t.search;
+    document.getElementById("search").value = "";
+    document.getElementById("detailAdd").textContent = t.add;
+
+    try {
+        localStorage.setItem("petLanguage",lang);
+    } catch(error) {}
+
+    showProducts();
+    update();
+
+    if(document.getElementById("detail").open) {
+        fillDetail(selectedProduct);
+    }
 }
 
-let currentCategory = "全部";
-
 function showProducts() {
-    let keyword = document.getElementById("search").value.trim();
+
+    const t = translations[lang];
+    const keyword = document.getElementById("search").value.trim().toLowerCase();
+
     let html = "";
 
-    products.forEach((p, i) => {
-        if (
-            p.name.includes(keyword) &&
-            (currentCategory === "全部" ||
-             p.category === currentCategory)
+    products.forEach((p,i) => {
+
+        if(
+            p.name[lang].toLowerCase().includes(keyword) &&
+            (currentCategory === "all" ||
+            currentCategory === p.category)
         ) {
+
             html += `
             <div class="product">
-               <img src="${p.image}" alt="${p.name}" onclick="showDetail(${i})" style="cursor:pointer;">
-                <h2>${p.name}</h2>
-                <p>${p.category}</p >
+                <img src="${p.image}" alt="${p.name[lang]}" onclick="showDetail(${i})">
+
+                <h2>${p.name[lang]}</h2>
+
+                <p>${t[p.category]}</p >
+
                 <p class="price">¥${p.price.toLocaleString()}</p >
+
                 <button onclick="change(${i},1)">
-                    加入购物车
+                    ${t.add}
                 </button>
             </div>
             `;
@@ -215,31 +416,56 @@ function showProducts() {
     });
 
     document.getElementById("products").innerHTML =
-        html || "<p>没有找到相关商品</p >";
+        html || `<p>${t.noResults}</p >`;
 }
 
-function category(name) {
-    currentCategory = name;
+function category(value) {
+    currentCategory = value;
     showProducts();
 }
 
-function change(index, amount) {
-    counts[index] = Math.max(0, counts[index] + amount);
+function fillDetail(i) {
+
+    selectedProduct = i;
+
+    const p = products[i];
+
+    document.getElementById("detailImage").src = p.image;
+    document.getElementById("detailImage").alt = p.name[lang];
+    document.getElementById("detailName").textContent = p.name[lang];
+    document.getElementById("detailText").textContent = p.description[lang];
+    document.getElementById("detailPrice").textContent =
+        "¥" + p.price.toLocaleString();
+}
+
+function showDetail(i) {
+    fillDetail(i);
+    document.getElementById("detail").showModal();
+}
+
+function change(i,amount) {
+    counts[i] = Math.max(0,counts[i]+amount);
     update();
 }
 
 function update() {
+
     let total = 0;
     let quantity = 0;
     let html = "";
 
-    products.forEach((p, i) => {
+    const t = translations[lang];
+
+    products.forEach((p,i) => {
+
         total += p.price * counts[i];
         quantity += counts[i];
 
         html += `
-        <p>${p.name}：${counts[i]} 件</p >
+        <p>${p.name[lang]}：${counts[i]} ${t.unit}</p >
+
         <button onclick="change(${i},-1)">−</button>
+
         <button onclick="change(${i},1)">+</button>
         `;
     });
@@ -249,54 +475,38 @@ function update() {
     document.getElementById("quantity").textContent = quantity;
 
     try {
-        localStorage.setItem("petCart", JSON.stringify(counts));
-    } catch (error) {
-        console.log("无法保存购物车");
-    }
+        localStorage.setItem("petCart",JSON.stringify(counts));
+    } catch(error) {}
 }
 
 function clearCart() {
-    counts = products.map(() => 0);
+    counts = [0,0];
     update();
 }
 
 function checkout() {
-    let total = products.reduce(
-        (sum, p, i) => sum + p.price * counts[i], 0
+
+    const t = translations[lang];
+
+    const total = products.reduce(
+        (sum,p,i) => sum + p.price * counts[i],0
     );
 
-    if (total === 0) {
-        alert("购物车还是空的！");
+    if(total === 0) {
+        alert(t.empty);
         return;
     }
 
-    alert("模拟订单确认\n应付金额：¥" +
-          total.toLocaleString() +
-          "\n本次不会产生真实扣款。");
+    alert(
+        t.order + "\n" +
+        t.totalText + " ¥" + total.toLocaleString() +
+        "\n" + t.demo
+    );
 }
-function showDetail(i) {
-    alert("点击成功");
-    const p = products[i];
 
-    const descriptions = [
-        "柔软舒适，适合猫咪和狗狗日常休息。",
-        "定时自动喂食，让宠物按时享用美食。"
-    ];
-
-    document.getElementById("detailImage").src = p.image;
-
-    document.getElementById("detailName").textContent = p.name;
-
-    document.getElementById("detailText").textContent = descriptions[i];
-
-    document.getElementById("detailPrice").textContent =
-        "¥" + p.price.toLocaleString();
-
-    document.getElementById("detail").showModal();
-}
-showProducts();
-update();
+changeLanguage(lang);
 
 </script>
+
 </body>
 </html>
